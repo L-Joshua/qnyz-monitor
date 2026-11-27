@@ -8,10 +8,10 @@ filters:
   name: ""
   user_type: 2
   apply_scope: "personal"  # personal 个人，group 仅集体，all 全部
-  districts: []            # 例如 ["浦东新区", "徐汇区"]
-  only_stations: []        # 驿站名称关键字或 ID
-  date_from: ""            # 入住日期，格式 YYYY-MM-DD
-  date_to: ""              # 离店日期。两项留空时监控任意可约日期
+  districts: ["长宁区"]            # 例如 ["浦东新区", "徐汇区"]
+  only_stations: [璟辰公寓]        # 驿站名称关键字或 ID
+  date_from: "2026-12-14"            # 入住日期，格式 YYYY-MM-DD
+  date_to: "2026-12-20"              # 离店日期。两项留空时监控任意可约日期
   min_house_count: 0
   min_apply_number: 1
 
