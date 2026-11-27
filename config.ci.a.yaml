@@ -1,6 +1,4 @@
-# GitHub Actions 监控组 A：入住 9/5 → 离店 9/12，仅个人，全区
-# 不含密钥；Bark key 由 Actions Secret（BARK_URL）注入。
-
+# A 组监控条件。通知地址从仓库 Secret BARK_URL 读取。
 base_url: "https://qnyz.shyouth.net/qnyzApi"
 verify_ssl: false
 check_availability: true
@@ -9,16 +7,16 @@ concurrency: 10
 filters:
   name: ""
   user_type: 2
-  apply_scope: "personal"
-  districts: []
-  only_stations: ["友间公寓宁国路社区青年驿站"]
-  date_from: "2026-09-11"
-  date_to: "2026-09-14"
+  apply_scope: "personal"  # personal 个人，group 仅集体，all 全部
+  districts: []            # 例如 ["浦东新区", "徐汇区"]
+  only_stations: []        # 驿站名称关键字或 ID
+  date_from: ""            # 入住日期，格式 YYYY-MM-DD
+  date_to: ""              # 离店日期。两项留空时监控任意可约日期
   min_house_count: 0
   min_apply_number: 1
 
 notify:
-  type: "bark"
-  url: ""          # 由环境变量 QNYZ_NOTIFY_URL 注入
+  type: "bark"             # 也可填 serverchan、wecom、dingtalk 或 generic
+  url: ""
 
 log_file: ""
