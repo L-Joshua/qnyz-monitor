@@ -22,7 +22,7 @@ jobs:
         include:
           - name: A
             config: config.ci.a.yaml
-            cache_name: A2
+            cache_name: A3
           # 修改 B 组的示例日期后，可启用以下两行。
           # - name: B
           #   config: config.ci.b.yaml
