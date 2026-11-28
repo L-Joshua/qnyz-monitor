@@ -22,6 +22,7 @@ jobs:
         include:
           - name: A
             config: config.ci.a.yaml
+            cache_name: A2
           # 修改 B 组的示例日期后，可启用以下两行。
           # - name: B
           #   config: config.ci.b.yaml
@@ -35,6 +36,11 @@ jobs:
             echo "::error::Add the BARK_URL repository secret before running the monitor."
             exit 1
           fi
+          webhook_pattern='^https?://[^/[:space:]?#]+([/?#][^[:space:]]*)?$'
+          if [[ ! "$QNYZ_NOTIFY_URL" =~ $webhook_pattern ]]; then
+            echo "::error::BARK_URL must contain a single complete HTTP(S) webhook URL."
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -45,9 +51,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: state.json
-          key: qnyz-state-${{ matrix.name }}-${{ github.run_id }}
+          key: qnyz-state-${{ matrix.cache_name || matrix.name }}-${{ github.run_id }}
           restore-keys: |
-            qnyz-state-${{ matrix.name }}-
+            qnyz-state-${{ matrix.cache_name || matrix.name }}-
       - name: Run check
         env:
           QNYZ_NOTIFY_URL: ${{ secrets.BARK_URL }}
