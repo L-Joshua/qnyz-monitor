@@ -233,6 +233,7 @@ def run_once(client, cfg, state, do_notify=True, persist=True, notify_gate=None)
     # 去重：有区间时按“该驿站能否满足此入住区间”去重；无区间时按可约日期集合去重
     stay_token = f"stay:{date_from}~{date_to}"
     new_hits = []
+    next_state = {}
     for s, dates in results:
         sid = str(s["id"])
         if has_range:
@@ -243,13 +244,7 @@ def run_once(client, cfg, state, do_notify=True, persist=True, notify_gate=None)
         fresh = [d for d in cur if d not in prev]
         if fresh:
             new_hits.append((s, dates, fresh))
-        state[sid] = {"name": s.get("name"), "dates": cur}
-
-    # 清理已无可约的驿站状态
-    live_ids = {str(s["id"]) for s, _ in results}
-    for sid in list(state.keys()):
-        if sid not in live_ids:
-            del state[sid]
+        next_state[sid] = {"name": s.get("name"), "dates": cur}
 
     gate_ok = notify_gate() if notify_gate else True
     if not gate_ok:
@@ -275,13 +270,20 @@ def run_once(client, cfg, state, do_notify=True, persist=True, notify_gate=None)
                 shown += len(ln) + 1
             kept.append(f"…还有 {len(lines) - len(kept)} 处（详见日志）")
             body = "\n".join(kept)
-        notify_send(cfg.get("notify") or {}, title, body,
-                    verify=cfg.get("verify_ssl", True))
+        sent = notify_send(cfg.get("notify") or {}, title, body,
+                           verify=cfg.get("verify_ssl", True))
+        if not sent:
+            # 未成功发送的日期不计入去重状态，下轮继续尝试。
+            for station, _, fresh in new_hits:
+                entry = next_state[str(station["id"])]
+                entry["dates"] = [date for date in entry["dates"] if date not in fresh]
     elif new_hits:
         logger.info("发现 %d 处新增（--no-notify 未推送）", len(new_hits))
     else:
         logger.info("无新增可预约房源")
 
+    state.clear()
+    state.update(next_state)
     if persist:
         save_state(state)
     return results, new_hits
